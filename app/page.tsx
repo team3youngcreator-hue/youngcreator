@@ -8,6 +8,7 @@ import StatusBar from "@/app/components/StatusBar";
 import SectionLabel from "@/app/components/SectionLabel";
 import CustomerTypeCards from "@/app/components/CustomerTypeCards";
 import MemoInput from "@/app/components/MemoInput";
+import CashflowTaxUploader from "@/app/components/CashflowTaxUploader";
 import RRTTLLUPanel from "@/app/components/RRTTLLUPanel";
 import PortfolioCards from "@/app/components/PortfolioCards";
 import ClientExplainSection from "@/app/components/ClientExplainSection";
@@ -22,6 +23,7 @@ import {
 
 // Types
 import type { CustomerProfileId, AnalysisStatus } from "@/app/types";
+import type { CashflowUploadResult } from "@/app/lib/cashflowUpload";
 
 // ─────────────────────────────────────────────────────
 // Status message helper
@@ -51,6 +53,7 @@ export default function Home() {
   const [selectedType, setSelectedType] = useState<CustomerProfileId | null>(null);
   const [memo, setMemo] = useState("");
   const [analysisStatus, setAnalysisStatus] = useState<AnalysisStatus>("idle");
+  const [cashflowResult, setCashflowResult] = useState<CashflowUploadResult | null>(null);
 
   // Sync dark class on <html>
   useEffect(() => {
@@ -113,8 +116,12 @@ export default function Home() {
         />
       </div>
 
-      {/* ── 03 · Portfolio ── */}
-      <SectionLabel>03 · 포트폴리오 추천안</SectionLabel>
+      {/* ── 03 · Cashflow + tax calendar ── */}
+      <SectionLabel>03 · 현금흐름/세금 납부 업로드</SectionLabel>
+      <CashflowTaxUploader onResultChange={setCashflowResult} />
+
+      {/* ── 04 · Portfolio ── */}
+      <SectionLabel>04 · 포트폴리오 추천안</SectionLabel>
       <PortfolioCards
         recommendations={
           analyzed && selectedType
@@ -122,10 +129,11 @@ export default function Home() {
             : null
         }
         analyzed={analyzed}
+        cashflowSummary={cashflowResult?.summary ?? null}
       />
 
-      {/* ── 04 · Client explain ── */}
-      <SectionLabel>04 · 고객 친화 설명</SectionLabel>
+      {/* ── 05 · Client explain ── */}
+      <SectionLabel>05 · 고객 친화 설명</SectionLabel>
       <ClientExplainSection items={clientExplains} analyzed={analyzed} />
     </main>
   );
